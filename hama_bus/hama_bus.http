@@ -1,0 +1,6 @@
+@hama_bus_HostAddress = http://localhost:5124
+
+GET {{hama_bus_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

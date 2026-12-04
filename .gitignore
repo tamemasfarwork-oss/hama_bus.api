@@ -1,0 +1,55 @@
+# Build output
+[Bb]in/
+[Oo]bj/
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Ll]og/
+[Ll]ogs/
+
+# Visual Studio
+.vs/
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+*.rsuser
+*.vsidx
+*.DotSettings.user
+_ReSharper*/
+*.[Rr]e[Ss]harper
+
+# VS Code
+.vscode/
+
+# Claude Code (local settings)
+.claude/settings.local.json
+
+# NuGet
+*.nupkg
+*.snupkg
+packages/
+project.lock.json
+
+# .NET / ASP.NET
+publish/
+PublishScripts/
+launchSettings.json.user
+*.pubxml.user
+*.Publish.xml
+TestResults/
+*.log
+
+# Secrets & local config (لا ترفع كلمات السر أبداً)
+appsettings.Local.json
+appsettings.*.Local.json
+secrets.json
+*.pfx
+*.key
+.env
+.env.*
+
+# OS files
+Thumbs.db
+.DS_Store

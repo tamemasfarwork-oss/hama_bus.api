@@ -1,0 +1,7 @@
+<Solution>
+  <Project Path="Application/Application.csproj" />
+  <Project Path="application2/application2.csproj" />
+  <Project Path="Domin/Domin.csproj" />
+  <Project Path="hama_bus/hama_bus.csproj" />
+  <Project Path="Infrastructure/Infrastructure.csproj" />
+</Solution>
