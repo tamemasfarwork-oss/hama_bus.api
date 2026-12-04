@@ -21,6 +21,8 @@ public partial class TripCrowdingLog
 
     public int? StopId { get; set; }
 
+    public Guid ClientId { get; set; }
+
     public virtual CrowdingLevel CrowdingNavigation { get; set; } = null!;
 
     public virtual Stop? Stop { get; set; }

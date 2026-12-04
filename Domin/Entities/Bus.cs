@@ -15,5 +15,7 @@ public partial class Bus
 
     public string Status { get; set; } = null!;
 
+    public virtual ICollection<BusLocation> BusLocations { get; set; } = new List<BusLocation>();
+
     public virtual ICollection<Trip> Trips { get; set; } = new List<Trip>();
 }

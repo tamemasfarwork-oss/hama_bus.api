@@ -16,6 +16,8 @@ public partial class AppDbContext : DbContext
 
     public virtual DbSet<Bus> Buses { get; set; }
 
+    public virtual DbSet<BusLocation> BusLocations { get; set; }
+
     public virtual DbSet<Citizen> Citizens { get; set; }
 
     public virtual DbSet<CrowdingLevel> CrowdingLevels { get; set; }
@@ -42,8 +44,11 @@ public partial class AppDbContext : DbContext
 
             entity.ToTable("BOARDINGS");
 
+            entity.HasIndex(e => e.ClientId, "UQ_BOARDINGS_ClientId").IsUnique();
+
             entity.Property(e => e.BoardingId).HasColumnName("boarding_id");
             entity.Property(e => e.CitizenId).HasColumnName("citizen_id");
+            entity.Property(e => e.ClientId).HasDefaultValueSql("(newid())", "DF_BOARDINGS_ClientId");
             entity.Property(e => e.DestinationStopId).HasColumnName("destination_stop_id");
             entity.Property(e => e.PassengerTypeAtBoarding)
                 .HasMaxLength(30)
@@ -94,6 +99,30 @@ public partial class AppDbContext : DbContext
                 .HasMaxLength(30)
                 .HasDefaultValue("Active")
                 .HasColumnName("status");
+        });
+
+        modelBuilder.Entity<BusLocation>(entity =>
+        {
+            entity.HasKey(e => e.LocationId).HasName("PK__BUS_LOCA__E7FEA497992A70B0");
+
+            entity.ToTable("BUS_LOCATIONS");
+
+            entity.HasIndex(e => new { e.BusId, e.RecordedAt }, "IX_BUS_LOCATIONS_bus_time").IsDescending(false, true);
+
+            entity.HasIndex(e => new { e.TripId, e.RecordedAt }, "IX_BUS_LOCATIONS_trip_time").IsDescending(false, true);
+
+            entity.Property(e => e.Latitude).HasColumnType("decimal(9, 6)");
+            entity.Property(e => e.Longitude).HasColumnType("decimal(9, 6)");
+
+            entity.HasOne(d => d.Bus).WithMany(p => p.BusLocations)
+                .HasForeignKey(d => d.BusId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_BUS_LOCATIONS_BUS");
+
+            entity.HasOne(d => d.Trip).WithMany(p => p.BusLocations)
+                .HasForeignKey(d => d.TripId)
+                .OnDelete(DeleteBehavior.ClientSetNull)
+                .HasConstraintName("FK_BUS_LOCATIONS_TRIPS");
         });
 
         modelBuilder.Entity<Citizen>(entity =>
@@ -300,7 +329,10 @@ public partial class AppDbContext : DbContext
 
             entity.HasIndex(e => new { e.TripId, e.RecordedAt }, "IX_CROWDING_LOGS_trip_time").IsDescending(false, true);
 
+            entity.HasIndex(e => e.ClientId, "UQ_CROWDING_LOGS_ClientId").IsUnique();
+
             entity.Property(e => e.LogId).HasColumnName("log_id");
+            entity.Property(e => e.ClientId).HasDefaultValueSql("(newid())", "DF_CROWDING_LOGS_ClientId");
             entity.Property(e => e.Crowding).HasColumnName("crowding");
             entity.Property(e => e.IsSynced).HasColumnName("is_synced");
             entity.Property(e => e.RecordedAt)

@@ -29,6 +29,8 @@ public partial class Trip
 
     public virtual Bus Bus { get; set; } = null!;
 
+    public virtual ICollection<BusLocation> BusLocations { get; set; } = new List<BusLocation>();
+
     public virtual Driver Driver { get; set; } = null!;
 
     public virtual Route Route { get; set; } = null!;
