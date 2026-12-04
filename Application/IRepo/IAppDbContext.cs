@@ -12,6 +12,9 @@ public interface IAppDbContext
     // جدول الباصات
     DbSet<Bus> Buses { get; }
 
+    // جدول مواقع الباصات (يرسلها السائق أثناء الرحلة)
+    DbSet<BusLocation> BusLocations { get; }
+
     // جدول المواطنين
     DbSet<Citizen> Citizens { get; }
 

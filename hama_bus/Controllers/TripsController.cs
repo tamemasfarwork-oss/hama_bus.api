@@ -1,5 +1,7 @@
 using Application.Featrues.Trips.Command.EndTrip;
 using Application.Featrues.Trips.Command.StartTrip;
+using Application.Featrues.Trips.Command.UpdateLocation;
+using Application.Featrues.Trips.Query.GetActiveTrips;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -31,5 +33,22 @@ public class TripsController : ControllerBase
     {
         // إرسال الأمر للـ Handler وإرجاع نتيجة الإنهاء
         return Ok(await _mediator.Send(command, ct));
+    }
+
+    // POST api/trips/location : تطبيق السائق يرسل موقع الباص كل بضع ثواني أثناء الرحلة
+    [HttpPost("location")]
+    public async Task<IActionResult> UpdateLocation(UpdateLocationCommand command, CancellationToken ct)
+    {
+        // حفظ الموقع، ونرجع 204 بدون محتوى لتقليل البيانات المنقولة
+        await _mediator.Send(command, ct);
+        return NoContent();
+    }
+
+    // GET api/trips/active : الرحلات الجارية مع آخر موقع (للمواطن)
+    // GET api/trips/active?routeId=3 : باصات خط معين فقط
+    [HttpGet("active")]
+    public async Task<ActionResult<List<ActiveTripDto>>> GetActive([FromQuery] int? routeId, CancellationToken ct)
+    {
+        return Ok(await _mediator.Send(new GetActiveTripsQuery(routeId), ct));
     }
 }
