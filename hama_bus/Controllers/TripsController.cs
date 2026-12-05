@@ -8,7 +8,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace hama_bus.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api")]
 public class TripsController : ControllerBase
 {
     // الـ Mediator: نقطة الإرسال الوحيدة للطلبات نحو طبقة الـ Application
@@ -19,24 +19,24 @@ public class TripsController : ControllerBase
         _mediator = mediator;
     }
 
-    // POST api/trips/start : زر "بدء الرحلة" عند السائق
-    [HttpPost("start")]
+    // POST api/StartTrip : زر "بدء الرحلة" عند السائق
+    [HttpPost("StartTrip")]
     public async Task<ActionResult<StartTripResult>> Start(StartTripCommand command, CancellationToken ct)
     {
         // إرسال الأمر للـ Handler وإرجاع رقم الرحلة واتجاهها
         return Ok(await _mediator.Send(command, ct));
     }
 
-    // POST api/trips/end : زر "إنهاء الرحلة" عند السائق
-    [HttpPost("end")]
+    // POST api/EndTrip : زر "إنهاء الرحلة" عند السائق
+    [HttpPost("EndTrip")]
     public async Task<ActionResult<EndTripResult>> End(EndTripCommand command, CancellationToken ct)
     {
         // إرسال الأمر للـ Handler وإرجاع نتيجة الإنهاء
         return Ok(await _mediator.Send(command, ct));
     }
 
-    // POST api/trips/location : تطبيق السائق يرسل موقع الباص كل بضع ثواني أثناء الرحلة
-    [HttpPost("location")]
+    // POST api/UpdateTripLocation : تطبيق السائق يرسل موقع الباص كل بضع ثواني أثناء الرحلة
+    [HttpPost("UpdateTripLocation")]
     public async Task<IActionResult> UpdateLocation(UpdateLocationCommand command, CancellationToken ct)
     {
         // حفظ الموقع، ونرجع 204 بدون محتوى لتقليل البيانات المنقولة
@@ -44,9 +44,9 @@ public class TripsController : ControllerBase
         return NoContent();
     }
 
-    // GET api/trips/active : الرحلات الجارية مع آخر موقع (للمواطن)
-    // GET api/trips/active?routeId=3 : باصات خط معين فقط
-    [HttpGet("active")]
+    // GET api/GetActiveTrips : الرحلات الجارية مع آخر موقع (للمواطن)
+    // GET api/GetActiveTrips?routeId=3 : باصات خط معين فقط
+    [HttpGet("GetActiveTrips")]
     public async Task<ActionResult<List<ActiveTripDto>>> GetActive([FromQuery] int? routeId, CancellationToken ct)
     {
         return Ok(await _mediator.Send(new GetActiveTripsQuery(routeId), ct));

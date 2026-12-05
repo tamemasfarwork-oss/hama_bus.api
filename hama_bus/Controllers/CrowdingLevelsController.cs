@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace hama_bus.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api")]
 public class CrowdingLevelsController : ControllerBase
 {
     // الـ Mediator: نقطة الإرسال الوحيدة للطلبات نحو طبقة الـ Application
@@ -16,8 +16,8 @@ public class CrowdingLevelsController : ControllerBase
         _mediator = mediator;
     }
 
-    // GET api/crowdinglevels : جلب مستويات الزحمة لعرضها أمام السائق
-    [HttpGet]
+    // GET api/GetAllCrowdingLevels : جلب مستويات الزحمة لعرضها أمام السائق
+    [HttpGet("GetAllCrowdingLevels")]
     public async Task<ActionResult<List<CrowdingLevelDto>>> GetAll(CancellationToken ct)
     {
         // إرسال طلب الجلب للـ Handler وإرجاع النتيجة

@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace hama_bus.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api")]
 public class CrowdingController : ControllerBase
 {
     // الـ Mediator: نقطة الإرسال الوحيدة للطلبات نحو طبقة الـ Application
@@ -16,8 +16,8 @@ public class CrowdingController : ControllerBase
         _mediator = mediator;
     }
 
-    // POST api/crowding : السائق يسجّل مستوى الزحمة (يقبل الإرسال المتأخر من الأوفلاين، ولا يكرر السجل)
-    [HttpPost]
+    // POST api/LogCrowding : السائق يسجّل مستوى الزحمة (يقبل الإرسال المتأخر من الأوفلاين، ولا يكرر السجل)
+    [HttpPost("LogCrowding")]
     public async Task<ActionResult<LogCrowdingResult>> Log(LogCrowdingCommand command, CancellationToken ct)
     {
         // إرسال الأمر للـ Handler وإرجاع رقم السجل وهل كان مسجلاً مسبقاً

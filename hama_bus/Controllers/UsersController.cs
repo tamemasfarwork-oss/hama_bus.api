@@ -6,7 +6,7 @@ using Microsoft.AspNetCore.Mvc;
 namespace hama_bus.Controllers;
 
 [ApiController]
-[Route("api/[controller]")]
+[Route("api")]
 public class UsersController : ControllerBase
 {
     // الـ Mediator: نقطة الإرسال الوحيدة للطلبات نحو طبقة الـ Application
@@ -17,8 +17,8 @@ public class UsersController : ControllerBase
         _mediator = mediator;
     }
 
-    // POST api/users/register : تسجيل مستخدم جديد
-    [HttpPost("register")]
+    // POST api/RegisterUser : تسجيل مستخدم جديد
+    [HttpPost("RegisterUser")]
     public async Task<IActionResult> Register(RegisterUserCommand command, CancellationToken ct)
     {
         // إرسال الأمر للـ Handler وانتظار رقم المستخدم
@@ -26,8 +26,8 @@ public class UsersController : ControllerBase
         return Ok(new { userId = id });
     }
 
-    // POST api/users/login : تسجيل الدخول
-    [HttpPost("login")]
+    // POST api/LoginUser : تسجيل الدخول
+    [HttpPost("LoginUser")]
     public async Task<ActionResult<LoginUserResult>> Login(LoginUserCommand command, CancellationToken ct)
     {
         // إرسال الأمر للـ Handler وإرجاع بيانات المستخدم عند النجاح
