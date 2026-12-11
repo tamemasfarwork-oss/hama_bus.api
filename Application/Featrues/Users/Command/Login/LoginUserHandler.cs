@@ -24,15 +24,27 @@ public class LoginUserHandler : IRequestHandler<LoginUserCommand, LoginUserResul
     public async Task<LoginUserResult> Handle(LoginUserCommand command, CancellationToken ct)
     {
         // البحث عن المستخدم باسم المستخدم
+        // نجلب المستخدم مع رقم ملف المواطن/السائق (إن وجد) في استعلام واحد
         var user = await _context.Users
             .AsNoTracking()
-            .FirstOrDefaultAsync(u => u.Username == command.Username.Trim(), ct);
+            .Where(u => u.Username == command.Username.Trim())
+            .Select(u => new
+            {
+                u.UserId,
+                u.FullName,
+                u.Username,
+                u.Role,
+                u.PasswordHash,
+                CitizenId = (int?)u.Citizen!.CitizenId,
+                DriverId = (int?)u.Driver!.DriverId
+            })
+            .FirstOrDefaultAsync(ct);
 
         // رسالة واحدة للحالتين (مستخدم غير موجود / كلمة مرور خاطئة) حتى لا نكشف أي منهما
         if (user is null || !_hasher.Verify(command.Password, user.PasswordHash))
             throw new InvalidCredentialsException();
 
-        // نجاح الدخول: نرجع بيانات المستخدم الأساسية
-        return new LoginUserResult(user.UserId, user.FullName, user.Username, user.Role);
+        // نجاح الدخول: نرجع بيانات المستخدم مع الدور ورقم المواطن أو السائق
+        return new LoginUserResult(user.UserId, user.FullName, user.Username, user.Role, user.CitizenId, user.DriverId);
     }
 }

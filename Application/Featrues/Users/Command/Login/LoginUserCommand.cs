@@ -8,8 +8,12 @@ public record LoginUserCommand(
     string Password) : IRequest<LoginUserResult>;
 
 // نتيجة تسجيل الدخول الناجح (بدون كلمة المرور)
+// Role: Citizen / Driver / Admin
+// CitizenId: يظهر فقط إذا كان مواطناً، DriverId: يظهر فقط إذا كان سائقاً (وإلا null)
 public record LoginUserResult(
     int UserId,
     string FullName,
     string Username,
-    string Role);
+    string Role,
+    int? CitizenId,
+    int? DriverId);

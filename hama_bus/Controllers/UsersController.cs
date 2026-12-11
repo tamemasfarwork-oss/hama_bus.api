@@ -1,5 +1,6 @@
 using Application.Featrues.Users.Command.Login;
 using Application.Featrues.Users.Command.Register;
+using Application.Featrues.Users.Command.RegisterAdmin;
 using MediatR;
 using Microsoft.AspNetCore.Mvc;
 
@@ -17,11 +18,18 @@ public class UsersController : ControllerBase
         _mediator = mediator;
     }
 
-    // POST api/RegisterUser : تسجيل مستخدم جديد
+    // POST api/RegisterUser : تسجيل مواطن جديد (الدور Citizen دائماً)
     [HttpPost("RegisterUser")]
-    public async Task<IActionResult> Register(RegisterUserCommand command, CancellationToken ct)
+    public async Task<ActionResult<RegisterUserResult>> Register(RegisterUserCommand command, CancellationToken ct)
     {
-        // إرسال الأمر للـ Handler وانتظار رقم المستخدم
+        // إرسال الأمر للـ Handler وانتظار رقم المستخدم ورقم المواطن
+        return Ok(await _mediator.Send(command, ct));
+    }
+
+    // POST api/RegisterAdmin : إنشاء حساب أدمن (للأدمن، الحماية لاحقاً)
+    [HttpPost("RegisterAdmin")]
+    public async Task<IActionResult> RegisterAdmin(RegisterAdminCommand command, CancellationToken ct)
+    {
         var id = await _mediator.Send(command, ct);
         return Ok(new { userId = id });
     }

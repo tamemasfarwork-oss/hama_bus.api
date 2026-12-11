@@ -1,3 +1,4 @@
+using Application.Featrues.Users.Common;
 using Application.IRepo;
 using Application.IServices;
 using Domin.Entities;
@@ -5,8 +6,8 @@ using MediatR;
 
 namespace Application.Featrues.Users.Command.Register;
 
-// ينفذ طلب التسجيل ويحفظ المستخدم الجديد في الداتا بيس
-public class RegisterUserHandler : IRequestHandler<RegisterUserCommand, int>
+// ينفذ طلب تسجيل المواطن ويحفظه في الداتا بيس
+public class RegisterUserHandler : IRequestHandler<RegisterUserCommand, RegisterUserResult>
 {
     // الاتصال بالداتا بيس عبر الواجهة
     private readonly IAppDbContext _context;
@@ -20,25 +21,25 @@ public class RegisterUserHandler : IRequestHandler<RegisterUserCommand, int>
         _hasher = hasher;
     }
 
-    public async Task<int> Handle(RegisterUserCommand command, CancellationToken ct)
+    public async Task<RegisterUserResult> Handle(RegisterUserCommand command, CancellationToken ct)
     {
-        // بناء كائن المستخدم من بيانات الطلب (مع إزالة الفراغات الزائدة)
-        var user = new User
+        // الدور دائماً Citizen في التسجيل العام
+        var user = UserFactory.Create(command, _hasher, Roles.Citizen);
+
+        // ربط بيانات المواطن بالمستخدم (تُحفظ معه في عملية واحدة)، وحالة التحقق دائماً Pending
+        user.Citizen = new Citizen
         {
-            FullName = command.FullName.Trim(),
-            DateOfBirth = command.DateOfBirth,
-            Gmail = command.Gmail.Trim(),
-            Username = command.Username.Trim(),
-            PhoneNumber = command.PhoneNumber.Trim(),
-            PasswordHash = _hasher.Hash(command.Password), // لا نخزن كلمة المرور الأصلية أبداً
-            Role = command.Role                             // الدور الذي حدده الأدمن
+            NoId = command.NoId.Trim(),
+            PassengerType = command.PassengerType.Trim(),
+            DocumentUrl = command.DocumentUrl?.Trim(),
+            VerificationStatus = "Pending"
         };
 
         // إضافة المستخدم وحفظه في الداتا بيس
         _context.Users.Add(user);
         await _context.SaveChangesAsync(ct);
 
-        // إرجاع رقم المستخدم الذي تم توليده
-        return user.UserId;
+        // إرجاع رقم المستخدم ورقم المواطن اللذين تم توليدهما
+        return new RegisterUserResult(user.UserId, user.Citizen.CitizenId);
     }
 }
